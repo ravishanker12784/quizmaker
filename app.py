@@ -5,12 +5,25 @@ from fpdf import FPDF
 from google import genai
 from google.genai import types
 
+if not st.session_state.get("logged_in"):
+    st.title("Quiz Maker Login")
+    with st.form("login"):
+        password = st.text_input("Password", type="password")
+        submitted = st.form_submit_button("Log in")
+
+    if submitted:
+        if password == st.secrets["APP_PASSWORD"]:
+            st.session_state["logged_in"] = True
+            st.rerun()
+        else:
+            st.error("Wrong password. Please try again.")
+    st.stop()
+
 st.title("Quiz Maker")
 
-password = st.text_input("Password", type="password")
-if password != st.secrets["APP_PASSWORD"]:
-    st.info("Enter the password to use Quiz Maker.")
-    st.stop()
+if st.sidebar.button("Log out"):
+    st.session_state.clear()
+    st.rerun()
 
 
 def make_pdf(text):
